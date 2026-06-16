@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JEE Mock Test Portal — Mains & Advanced</title>
+<style>
+  :root{
+    --bg:#f3f4f6;
+    --panel:#ffffff;
+    --panel-2:#f9fafb;
+    --border:#d1d5db;
+    --border-strong:#9ca3af;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --primary:#1e3a8a;       /* NTA navy */
+    --primary-2:#1d4ed8;
+    --accent:#f97316;        /* NTA orange */
+    --green:#16a34a;
+    --red:#dc2626;
+    --amber:#d97706;
+    --violet:#7c3aed;
+    --radius:6px;
+    --shadow:0 1px 2px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,'Segoe UI',sans-serif;min-height:100vh;font-size:14px}
+  a{color:var(--primary-2);text-decoration:none}
+
+  /* Government-style top strip */
+  .gov-strip{background:#1f2937;color:#fff;font-size:11px;padding:4px 16px;display:flex;justify-content:space-between}
+  .gov-strip span{opacity:.85}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:3px solid var(--accent);background:#fff}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:46px;height:46px;border-radius:50%;background:var(--primary);display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;border:2px solid var(--accent)}
+  .brand-text .t1{font-weight:800;font-size:16px;color:var(--primary);letter-spacing:.3px}
+  .brand-text .t2{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+  .tabs{display:flex;gap:0;background:var(--primary);border-radius:0}
+  .tabs button{background:transparent;color:#cbd5e1;border:0;padding:10px 18px;cursor:pointer;font-weight:600;font-size:13px;border-right:1px solid rgba(255,255,255,.12)}
+  .tabs button:last-child{border-right:0}
+  .tabs button.active{background:#fff;color:var(--primary)}
+  .tabs button:hover:not(.active){background:rgba(255,255,255,.08);color:#fff}
+
+  main{padding:20px;max-width:1200px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  h1,h2,h3{margin:0 0 8px;color:var(--primary)}
+  h1{font-size:22px;font-weight:700}
+  h2{font-size:16px;font-weight:700}
+  .muted{color:var(--muted)}
+  .section-title{background:var(--primary);color:#fff;padding:8px 14px;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;border-radius:var(--radius) var(--radius) 0 0;margin:-20px -20px 16px}
+
+  .grid{display:grid;gap:14px}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  label{display:block;font-size:12px;color:var(--text);margin-bottom:5px;font-weight:600}
+  input,select{width:100%;background:#fff;color:var(--text);border:1px solid var(--border-strong);padding:8px 10px;border-radius:4px;font-size:13px;outline:none;font-family:inherit}
+  input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(30,58,138,.15)}
+
+  .btn{cursor:pointer;border:1px solid transparent;padding:8px 16px;border-radius:4px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn-primary:hover{background:var(--primary-2)}
+  .btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-accent:hover{background:#ea580c}
+  .btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border-strong)}
+  .btn-ghost:hover{background:var(--panel-2)}
+  .btn-danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+  .btn-danger:hover{background:#fef2f2}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .pill.mains{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+  .pill.advanced{background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd}
+  .pill.obj{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .pill.sub{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+
+  /* Test view */
+  .test-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;background:#fff;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius)}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;background:var(--primary);color:#fff;padding:8px 14px;border-radius:4px;letter-spacing:1px}
+  .timer.warn{background:var(--amber)}
+  .timer.danger{background:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+  .test-layout{display:grid;grid-template-columns:1fr 270px;gap:14px}
+  @media (max-width:900px){.test-layout{grid-template-columns:1fr}}
+  .qpanel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:0;min-height:380px;display:flex;flex-direction:column}
+  .qpanel-head{background:var(--panel-2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .qpanel-body{padding:20px;flex:1}
+  .qnum{font-size:12px;color:var(--muted);font-weight:600}
+  .qtitle{font-size:28px;font-weight:800;margin:4px 0;color:var(--primary)}
+  .qnote{color:var(--muted);font-size:12px;margin-bottom:14px;padding:8px 12px;background:#fffbeb;border-left:3px solid var(--accent);border-radius:0 3px 3px 0}
+  .options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+  @media (max-width:600px){.options{grid-template-columns:1fr}}
+  .opt{cursor:pointer;background:#fff;border:1.5px solid var(--border-strong);padding:14px;border-radius:4px;display:flex;align-items:center;gap:12px;font-weight:600;user-select:none}
+  .opt:hover{border-color:var(--primary);background:#f8fafc}
+  .opt.selected{border-color:var(--primary);background:#eff6ff}
+  .opt .letter{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--primary);border:2px solid var(--border-strong);font-size:14px}
+  .opt.selected .letter{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .num-int{margin-top:8px}
+  .num-int input{font-size:16px;text-align:center;font-weight:700;letter-spacing:2px;max-width:300px}
+
+  .nav-row{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--panel-2);border-top:1px solid var(--border);flex-wrap:wrap}
+
+  .side{display:flex;flex-direction:column;gap:12px}
+  .palette{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .palette h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#fff;background:var(--primary);margin:0;padding:8px 12px;font-weight:700}
+  .palette-body{padding:12px}
+  .pal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .pal{aspect-ratio:1/1;border-radius:4px;border:1.5px solid var(--border-strong);background:#fff;color:var(--text);font-weight:700;font-size:12px;cursor:pointer;display:grid;place-items:center;position:relative}
+  .pal:hover{transform:scale(1.06)}
+  .pal.answered{background:var(--green);border-color:var(--green);color:#fff}
+  .pal.marked{background:var(--violet);border-color:var(--violet);color:#fff}
+  .pal.answered.marked{background:linear-gradient(135deg,var(--green) 50%,var(--violet) 50%);color:#fff}
+  .pal.current{outline:2px solid var(--accent);outline-offset:2px}
+  .pal.sub::after{content:"S";position:absolute;top:-4px;right:-4px;background:var(--amber);color:#fff;font-size:9px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+  .legend{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--text);margin-top:10px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle;border:1px solid var(--border-strong)}
+
+  /* Results */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:3px solid var(--primary)}
+  .stat .v{font-size:24px;font-weight:800;margin-top:4px;color:var(--primary)}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;background:#fff}
+  th,td{padding:8px 12px;text-align:left;border:1px solid var(--border)}
+  th{background:var(--primary);color:#fff;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  tr:nth-child(even) td{background:var(--panel-2)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700}
+  .b-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .b-skip{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  footer{text-align:center;padding:18px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);background:#fff;margin-top:20px}
+  .hidden{display:none!important}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
+
+  .help-box{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid var(--primary);padding:10px 14px;border-radius:4px;font-size:12px;color:var(--text)}
+
+  .count-row{display:flex;align-items:center;gap:8px;background:var(--panel-2);padding:10px 12px;border:1px solid var(--border);border-radius:4px}
+  .count-row .count-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0}
+  .count-row.obj .count-icon{background:var(--green)}
+  .count-row.sub .count-icon{background:var(--amber)}
+  .count-row label{margin:0;flex:1}
+  .count-row input{max-width:90px;text-align:center;font-weight:700}
+
+  /* PDF viewer dock */
+  .pdf-dock{position:fixed;top:80px;right:16px;width:480px;height:70vh;min-width:280px;min-height:220px;max-width:95vw;max-height:90vh;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9999;display:flex;flex-direction:column;overflow:hidden;resize:both}
+  .pdf-dock.hidden{display:none!important}
+  .pdf-dock.minimized{height:42px!important;resize:none;min-height:42px}
+  .pdf-dock.minimized .pdf-body,.pdf-dock.minimized .pdf-resize{display:none}
+  .pdf-head{background:var(--primary);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none;font-size:12px;font-weight:700;letter-spacing:.4px}
+  .pdf-head .pdf-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pdf-head button{background:rgba(255,255,255,.15);color:#fff;border:0;width:24px;height:24px;border-radius:3px;cursor:pointer;font-weight:800;font-size:13px;display:grid;place-items:center}
+  .pdf-head button:hover{background:rgba(255,255,255,.3)}
+  .pdf-body{flex:1;background:#525659;position:relative}
+  .pdf-body iframe,.pdf-body embed{width:100%;height:100%;border:0;display:block}
+  .pdf-empty{position:absolute;inset:0;display:grid;place-items:center;color:#cbd5e1;font-size:13px;text-align:center;padding:20px}
+  .pdf-empty label{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:700;margin-top:10px}
+  .pdf-fab{position:fixed;bottom:18px;right:18px;background:var(--accent);color:#fff;border:0;width:54px;height:54px;border-radius:50%;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer;font-size:22px;z-index:9998;display:grid;place-items:center}
+  .pdf-fab:hover{background:#ea580c}
+  .pdf-fab.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="gov-strip">
+  <span>National Testing Style · Mock Practice Portal</span>
+  <span>JEE Mains & Advanced</span>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">J</div>
+    <div class="brand-text">
+      <div class="t1">JEE Mock Test Portal</div>
+      <div class="t2">Practice · Mains & Advanced</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="setup" class="active">New Test</button>
+    <button data-tab="history">History</button>
+    <button data-tab="about">Instructions</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- SETUP -->
+  <section id="view-setup" class="card">
+    <div class="section-title">Test Configuration</div>
+    <div class="help-box" style="margin-bottom:16px">
+      <b>Note:</b> This portal trains your answer-marking speed. No questions are shown — refer to your own paper / PDF and use the options panel to record your answers, exactly like the real NTA interface.
+    </div>
+
+    <div class="grid grid-2">
+      <div>
+        <label>Exam Pattern</label>
+        <select id="examType">
+          <option value="mains">JEE Mains (Single-correct MCQ + Numerical)</option>
+          <option value="advanced">JEE Advanced (Multi-correct MCQ + Numerical)</option>
+          <option value="custom">Custom (Objective MCQ only)</option>
+        </select>
+      </div>
+      <div>
+        <label>Test Duration (in minutes)</label>
+        <input type="number" id="duration" min="1" max="360" value="180"/>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label>Question Paper PDF (optional)</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="file" id="pdfInput" accept="application/pdf" style="max-width:340px"/>
+        <span class="muted" id="pdfStatus" style="font-size:12px">No PDF loaded.</span>
+        <button type="button" class="btn btn-ghost" id="pdfClearBtn" style="display:none">Remove PDF</button>
+      </div>
+      <div class="help-box" style="margin-top:8px">Loaded PDF appears as a floating, movable, resizable viewer during the test — your answer interface stays untouched. The PDF stays on your device.</div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:14px">
+      <div class="count-row obj">
+        <div class="count-icon">O</div>
+        <label>Objective Questions (MCQ A–D)</label>
+        <input type="number" id="numObj" min="0" max="200" value="60"/>
+      </div>
+      <div class="count-row sub">
+        <div class="count-icon">S</div>
+        <label>Subjective Questions (Numerical)</label>
+        <input type="number" id="numSub" min="0" max="200" value="15"/>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label>Test Name (optional)</label>
+      <input type="text" id="testName" placeholder="e.g. Physics Sprint #4"/>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-accent" id="startBtn">▶ Start Test</button>
+      <span class="pill mains" id="pillMains">Mains Pattern</span>
+      <span class="pill advanced hidden" id="pillAdv">Advanced Pattern</span>
+      <span class="muted" id="totalPreview" style="margin-left:auto;font-size:12px"></span>
+    </div>
+  </section>
+
+  <!-- TEST -->
+  <section id="view-test" class="hidden">
+    <div class="test-header">
+      <div>
+        <div class="muted" style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:600">Mock Test in Progress</div>
+        <h2 id="testTitle" style="margin-top:2px">Mock Test</h2>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700">Time Left</div>
+          <div class="timer" id="timer">00:00</div>
+        </div>
+        <button class="btn btn-danger" id="submitBtn">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="test-layout">
+      <div class="qpanel">
+        <div class="qpanel-head">
+          <div><span class="qnum" id="qHeadNum"></span> · <span id="qHeadType" class="pill obj">Objective</span></div>
+        </div>
+        <div class="qpanel-body" id="qpanelBody"></div>
+        <div class="nav-row" id="qNavRow"></div>
+      </div>
+      <aside class="side">
+        <div class="palette">
+          <h3>Question Palette</h3>
+          <div class="palette-body">
+            <div class="pal-grid" id="palette"></div>
+            <div class="legend">
+              <div><i style="background:var(--green);border-color:var(--green)"></i>Answered</div>
+              <div><i style="background:var(--violet);border-color:var(--violet)"></i>Marked for review</div>
+              <div><i style="background:#fff"></i>Not visited / not answered</div>
+              <div><i style="background:var(--amber);border-color:var(--amber);border-radius:50%"></i>Subjective question</div>
+            </div>
+          </div>
+        </div>
+        <div class="palette">
+          <h3>Summary</h3>
+          <div class="palette-body" id="quickStats" style="font-size:12px;line-height:1.9"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" class="hidden">
+    <div class="card">
+      <div class="section-title">Test Submitted Successfully</div>
+      <div class="toolbar">
+        <div>
+          <h1 style="margin-bottom:4px">✓ Test Completed</h1>
+          <p class="muted" id="resultMeta" style="margin:0"></p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" id="goHistoryBtn">View History</button>
+          <button class="btn btn-primary" id="newTestBtn">New Test</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="l">Total Questions</div><div class="v" id="rTotal">0</div></div>
+        <div class="stat"><div class="l">Objective Answered</div><div class="v" id="rObj">0</div></div>
+        <div class="stat"><div class="l">Subjective Answered</div><div class="v" id="rSub">0</div></div>
+        <div class="stat"><div class="l">Skipped</div><div class="v" id="rSkip">0</div></div>
+        <div class="stat"><div class="l">Time Taken</div><div class="v" id="rTime">0:00</div></div>
+        <div class="stat"><div class="l">Avg / Question</div><div class="v" id="rAvg">0s</div></div>
+      </div>
+
+      <h2 style="margin-top:8px">Your Answer Sheet</h2>
+      <div style="overflow:auto">
+        <table id="answerTable">
+          <thead><tr><th>Q#</th><th>Type</th><th>Your Answer</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-history" class="hidden">
+    <div class="card">
+      <div class="section-title">Test History</div>
+      <div class="toolbar">
+        <div>
+          <p class="muted" style="margin:0">All your past mock attempts saved on this device.</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" id="exportBtn">⬇ Export JSON</button>
+          <button class="btn btn-danger" id="clearBtn">Clear All</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" class="hidden">
+    <div class="card">
+      <div class="section-title">Instructions</div>
+      <h2>How to use this portal</h2>
+      <ol class="muted" style="line-height:1.9">
+        <li>Choose the exam pattern (Mains / Advanced / Custom).</li>
+        <li>Enter the number of <b>Objective (MCQ)</b> and <b>Subjective (Numerical)</b> questions separately.</li>
+        <li>Set the duration in minutes and click <b>Start Test</b>.</li>
+        <li>Mark answers as you would in the real NTA interface. Use the palette to jump between questions.</li>
+        <li>Click <b>Submit Test</b> when done — answers and time are saved to History.</li>
+      </ol>
+      <h2 style="margin-top:14px">Question Type Behaviour</h2>
+      <ul class="muted" style="line-height:1.9">
+        <li><b>Mains – Objective:</b> single-correct MCQ (A/B/C/D).</li>
+        <li><b>Advanced – Objective:</b> multi-correct MCQ (any of A/B/C/D).</li>
+        <li><b>Subjective:</b> numerical / integer answer typed in a box.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>JEE Mock Test Portal · NTA-style interface · Data stored only on this device · v1.1</footer>
+</main>
+
+<!-- PDF Viewer Dock (floating, draggable, resizable) -->
+<button class="pdf-fab hidden" id="pdfFab" title="Show Question Paper">📄</button>
+<div class="pdf-dock hidden" id="pdfDock" role="dialog" aria-label="Question Paper Viewer">
+  <div class="pdf-head" id="pdfHead">
+    <span>📄</span>
+    <span class="pdf-title" id="pdfTitle">Question Paper</span>
+    <button id="pdfLoadBtn" title="Load PDF">＋</button>
+    <button id="pdfMinBtn" title="Minimize">—</button>
+    <button id="pdfCloseBtn" title="Hide">✕</button>
+  </div>
+  <div class="pdf-body" id="pdfBody">
+    <div class="pdf-empty" id="pdfEmpty">
+      No PDF loaded.<br/>
+      <label for="pdfDockInput">Choose PDF</label>
+      <input type="file" id="pdfDockInput" accept="application/pdf" style="display:none"/>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ---------- State ---------- */
+const STORE_KEY = 'jee_mock_history_v1';
+let state = null;
+let timerId = null;
+
+/* ---------- Tabs ---------- */
+const tabs = document.querySelectorAll('#tabs button');
+tabs.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function switchTab(tab){
+  tabs.forEach(t=>t.classList.toggle('active', t.dataset.tab===tab));
+  ['setup','history','about'].forEach(v=>{
+    document.getElementById('view-'+v).classList.toggle('hidden', v!==tab);
+  });
+  document.getElementById('view-test').classList.add('hidden');
+  document.getElementById('view-result').classList.add('hidden');
+  if(tab==='history') renderHistory();
+}
+
+function updateTotalPreview(){
+  const o = parseInt(document.getElementById('numObj').value)||0;
+  const s = parseInt(document.getElementById('numSub').value)||0;
+  document.getElementById('totalPreview').textContent = `Total: ${o+s} questions (${o} objective + ${s} subjective)`;
+}
+['numObj','numSub'].forEach(id=>document.getElementById(id).addEventListener('input',updateTotalPreview));
+updateTotalPreview();
+
+document.getElementById('examType').addEventListener('change', e=>{
+  const v = e.target.value;
+  document.getElementById('pillMains').classList.toggle('hidden', v!=='mains');
+  document.getElementById('pillAdv').classList.toggle('hidden', v!=='advanced');
+  // disable subjective input for custom
+  const subInp = document.getElementById('numSub');
+  if(v==='custom'){ subInp.value=0; subInp.disabled=true; }
+  else { subInp.disabled=false; }
+  updateTotalPreview();
+});
+
+/* ---------- Start ---------- */
+document.getElementById('startBtn').addEventListener('click', startTest);
+
+function startTest(){
+  const examType = document.getElementById('examType').value;
+  const numObj = Math.max(0, Math.min(200, parseInt(document.getElementById('numObj').value)||0));
+  const numSub = Math.max(0, Math.min(200, parseInt(document.getElementById('numSub').value)||0));
+  const total = numObj + numSub;
+  if(total < 1){ alert('Please enter at least 1 question (objective or subjective).'); return; }
+  const dur = Math.max(1, Math.min(360, parseInt(document.getElementById('duration').value)||0));
+  const name = document.getElementById('testName').value.trim() || defaultName(examType);
+
+  // Build questions: objectives first, then subjectives
+  const questions = [];
+  const objType = examType==='advanced' ? 'multi' : 'mcq';
+  for(let i=0;i<numObj;i++) questions.push({type:objType, answer:[]});
+  for(let i=0;i<numSub;i++) questions.push({type:'num', answer:''});
+
+  state = {
+    id: Date.now(),
+    name, examType,
+    numObj, numSub,
+    total,
+    durationSec: dur*60,
+    startedAt: Date.now(),
+    elapsed: 0,
+    current: 0,
+    questions,
+    marked: new Array(total).fill(false),
+    visited: new Array(total).fill(false)
+  };
+  state.visited[0]=true;
+
+  document.getElementById('testTitle').textContent = name;
+  switchToTest();
+  renderQuestion();
+  renderPalette();
+  startTimer();
+}
+
+function defaultName(t){
+  const d = new Date();
+  const tag = t==='mains'?'Mains':t==='advanced'?'Advanced':'Custom';
+  return `${tag} Mock · ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+}
+
+function switchToTest(){
+  tabs.forEach(t=>t.classList.remove('active'));
+  ['setup','history','about'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden'));
+  document.getElementById('view-result').classList.add('hidden');
+  document.getElementById('view-test').classList.remove('hidden');
+}
+
+/* ---------- Timer ---------- */
+function startTimer(){
+  clearInterval(timerId);
+  updateTimer();
+  timerId = setInterval(()=>{
+    state.elapsed = Math.floor((Date.now()-state.startedAt)/1000);
+    if(state.elapsed >= state.durationSec){
+      state.elapsed = state.durationSec;
+      updateTimer();
+      submitTest(true);
+      return;
+    }
+    updateTimer();
+    updateQuickStats();
+  },1000);
+}
+
+function updateTimer(){
+  const left = Math.max(0, state.durationSec - state.elapsed);
+  const el = document.getElementById('timer');
+  el.textContent = fmtTime(left);
+  el.classList.toggle('warn', left<=300 && left>60);
+  el.classList.toggle('danger', left<=60);
+}
+
+function fmtTime(s){
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  return h>0 ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+             : `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+/* ---------- Question render ---------- */
+function renderQuestion(){
+  const i = state.current;
+  const q = state.questions[i];
+  state.visited[i]=true;
+  const body = document.getElementById('qpanelBody');
+  const navRow = document.getElementById('qNavRow');
+
+  const typeLabel = q.type==='mcq' ? 'Single correct — choose one option'
+                   : q.type==='multi' ? 'Multiple correct — choose one or more options'
+                   : 'Numerical — enter integer / decimal answer';
+
+  document.getElementById('qHeadNum').textContent = `Question ${i+1} of ${state.total}`;
+  const headType = document.getElementById('qHeadType');
+  headType.textContent = q.type==='num' ? 'Subjective' : 'Objective';
+  headType.className = 'pill ' + (q.type==='num' ? 'sub' : 'obj');
+
+  let inner='';
+  if(q.type==='num'){
+    inner = `<div class="num-int">
+      <input type="text" id="numInput" placeholder="Type your numerical answer" value="${escapeHtml(q.answer||'')}" />
+    </div>`;
+  } else {
+    const letters=['A','B','C','D'];
+    inner = `<div class="options">` + letters.map(L=>{
+      const sel = (q.answer||[]).includes(L);
+      return `<div class="opt ${sel?'selected':''}" data-letter="${L}">
+        <div class="letter">${L}</div><div>Option ${L}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  body.innerHTML = `
+    <div class="qtitle">Q${i+1}</div>
+    <div class="qnote">${typeLabel}. Refer to your question paper and mark your answer below.</div>
+    ${inner}
+  `;
+
+  navRow.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="prevBtn">← Previous</button>
+      <button class="btn btn-ghost" id="markBtn">${state.marked[i]?'★ Unmark':'☆ Mark for Review'}</button>
+      <button class="btn btn-ghost" id="clearAnsBtn">Clear Response</button>
+    </div>
+    <button class="btn btn-accent" id="nextBtn">${i===state.total-1?'Save':'Save & Next →'}</button>
+  `;
+
+  body.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const L = el.dataset.letter;
+      if(q.type==='mcq'){
+        q.answer = (q.answer && q.answer[0]===L) ? [] : [L];
+      } else {
+        q.answer = q.answer || [];
+        if(q.answer.includes(L)) q.answer = q.answer.filter(x=>x!==L);
+        else q.answer.push(L);
+      }
+      renderQuestion();
+      renderPalette();
+      updateQuickStats();
+    });
+  });
+  const numEl = document.getElementById('numInput');
+  if(numEl){
+    numEl.addEventListener('input', e=>{
+      q.answer = e.target.value;
+      updateQuickStats();
+      renderPalette();
+    });
+  }
+  document.getElementById('prevBtn').addEventListener('click', ()=>{ if(state.current>0){state.current--;renderQuestion();renderPalette();}});
+  document.getElementById('nextBtn').addEventListener('click', ()=>{
+    if(state.current < state.total-1){ state.current++; renderQuestion(); renderPalette(); }
+    else { renderPalette(); }
+  });
+  document.getElementById('markBtn').addEventListener('click', ()=>{
+    state.marked[i] = !state.marked[i];
+    renderQuestion(); renderPalette();
+  });
+  document.getElementById('clearAnsBtn').addEventListener('click', ()=>{
+    q.answer = q.type==='num' ? '' : [];
+    renderQuestion(); renderPalette(); updateQuickStats();
+  });
+
+  updateQuickStats();
+}
+
+function isAnswered(q){
+  if(q.type==='num') return q.answer && String(q.answer).trim().length>0;
+  return Array.isArray(q.answer) && q.answer.length>0;
+}
+
+function renderPalette(){
+  const pal = document.getElementById('palette');
+  pal.innerHTML = state.questions.map((q,idx)=>{
+    const cls = ['pal'];
+    if(isAnswered(q)) cls.push('answered');
+    if(state.marked[idx]) cls.push('marked');
+    if(idx===state.current) cls.push('current');
+    if(q.type==='num') cls.push('sub');
+    return `<button class="${cls.join(' ')}" data-i="${idx}">${idx+1}</button>`;
+  }).join('');
+  pal.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.current = parseInt(b.dataset.i);
+      renderQuestion(); renderPalette();
+    });
+  });
+}
+
+function updateQuickStats(){
+  const ansObj = state.questions.filter((q,i)=>i<state.numObj && isAnswered(q)).length;
+  const ansSub = state.questions.filter((q,i)=>i>=state.numObj && isAnswered(q)).length;
+  const marked = state.marked.filter(Boolean).length;
+  document.getElementById('quickStats').innerHTML = `
+    Objective: <b style="color:var(--green)">${ansObj}</b> / ${state.numObj}<br/>
+    Subjective: <b style="color:var(--amber)">${ansSub}</b> / ${state.numSub}<br/>
+    Marked for review: <b style="color:var(--violet)">${marked}</b><br/>
+    Time elapsed: <b>${fmtTime(state.elapsed)}</b>
+  `;
+}
+
+/* ---------- Submit ---------- */
+document.getElementById('submitBtn').addEventListener('click', ()=>submitTest(false));
+
+function submitTest(auto){
+  if(!auto && !confirm('Submit the test? You cannot change answers after this.')) return;
+  clearInterval(timerId);
+  const record = {
+    id: state.id,
+    name: state.name,
+    examType: state.examType,
+    numObj: state.numObj,
+    numSub: state.numSub,
+    total: state.total,
+    durationSec: state.durationSec,
+    elapsed: state.elapsed,
+    submittedAt: Date.now(),
+    autoSubmitted: !!auto,
+    answers: state.questions.map(q=>({type:q.type, answer:q.answer}))
+  };
+  saveHistory(record);
+  showResult(record);
+}
+
+function showResult(r){
+  document.getElementById('view-test').classList.add('hidden');
+  document.getElementById('view-result').classList.remove('hidden');
+  const ansObj = r.answers.filter((a,i)=>i<(r.numObj||0) && (a.type==='num'?String(a.answer||'').trim():(a.answer||[]).length>0)).length;
+  const ansSub = r.answers.filter((a,i)=>i>=(r.numObj||0) && (a.type==='num'?String(a.answer||'').trim():(a.answer||[]).length>0)).length;
+  const ans = ansObj+ansSub;
+  const skip = r.total-ans;
+  document.getElementById('rTotal').textContent = r.total;
+  document.getElementById('rObj').textContent = `${ansObj} / ${r.numObj||0}`;
+  document.getElementById('rSub').textContent = `${ansSub} / ${r.numSub||0}`;
+  document.getElementById('rSkip').textContent = skip;
+  document.getElementById('rTime').textContent = fmtTime(r.elapsed);
+  document.getElementById('rAvg').textContent = Math.round(r.elapsed/Math.max(1,r.total)) + 's';
+  document.getElementById('resultMeta').textContent =
+    `${r.name} · ${patternLabel(r.examType)} · ${r.autoSubmitted?'Auto-submitted (time up)':'Submitted manually'}`;
+  const tb = document.querySelector('#answerTable tbody');
+  tb.innerHTML = r.answers.map((a,i)=>{
+    const display = a.type==='num'
+      ? (String(a.answer||'').trim() || '—')
+      : (a.answer && a.answer.length ? a.answer.join(', ') : '—');
+    const answered = a.type==='num' ? String(a.answer||'').trim() : (a.answer||[]).length>0;
+    const typeBadge = a.type==='num' ? '<span class="pill sub">Subjective</span>' : '<span class="pill obj">Objective</span>';
+    return `<tr>
+      <td><b>Q${i+1}</b></td>
+      <td>${typeBadge}</td>
+      <td>${display}</td>
+      <td>${answered?'<span class="badge b-ok">Answered</span>':'<span class="badge b-skip">Skipped</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('newTestBtn').addEventListener('click', ()=>switchTab('setup'));
+document.getElementById('goHistoryBtn').addEventListener('click', ()=>switchTab('history'));
+
+/* ---------- History ---------- */
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); }catch(e){return [];}
+}
+function saveHistory(r){
+  const h = loadHistory();
+  h.unshift(r);
+  localStorage.setItem(STORE_KEY, JSON.stringify(h.slice(0,200)));
+}
+function renderHistory(){
+  const h = loadHistory();
+  const wrap = document.getElementById('historyList');
+  if(!h.length){
+    wrap.innerHTML = `<div class="empty">No tests yet. Start one from the <b>New Test</b> tab.</div>`;
+    return;
+  }
+  wrap.innerHTML = h.map(r=>{
+    const ans = r.answers.filter(a => a.type==='num' ? String(a.answer||'').trim() : (a.answer||[]).length>0).length;
+    return `<div class="stat" style="margin-bottom:10px;border-top-color:var(--accent)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:700;font-size:15px;color:var(--primary)">${escapeHtml(r.name)}</div>
+          <div class="muted" style="font-size:11px;margin-top:3px">${new Date(r.submittedAt).toLocaleString()} · ${patternLabel(r.examType)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" data-view="${r.id}">View Answers</button>
+          <button class="btn btn-danger" data-del="${r.id}">Delete</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:18px;margin-top:10px;flex-wrap:wrap;font-size:12px">
+        <div><span class="muted">Total</span> · <b>${r.total}</b></div>
+        <div><span class="muted">Objective</span> · <b>${r.numObj||0}</b></div>
+        <div><span class="muted">Subjective</span> · <b>${r.numSub||0}</b></div>
+        <div><span class="muted">Answered</span> · <b style="color:var(--green)">${ans}</b></div>
+        <div><span class="muted">Time</span> · <b>${fmtTime(r.elapsed)} / ${fmtTime(r.durationSec)}</b></div>
+        ${r.autoSubmitted?'<div><span class="badge b-skip">Auto-submitted</span></div>':''}
+      </div>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    if(!confirm('Delete this attempt?')) return;
+    const id = +b.dataset.del;
+    localStorage.setItem(STORE_KEY, JSON.stringify(loadHistory().filter(x=>x.id!==id)));
+    renderHistory();
+  }));
+  wrap.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    const id = +b.dataset.view;
+    const r = loadHistory().find(x=>x.id===id);
+    if(r) showResult(r);
+  }));
+}
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  if(!confirm('Clear all history? This cannot be undone.')) return;
+  localStorage.removeItem(STORE_KEY);
+  renderHistory();
+});
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(loadHistory(),null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='jee-mock-history.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+function patternLabel(t){return t==='mains'?'JEE Mains':t==='advanced'?'JEE Advanced':'Custom MCQ';}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+window.addEventListener('beforeunload', e=>{
+  if(state && !document.getElementById('view-test').classList.contains('hidden')){
+    e.preventDefault(); e.returnValue='';
+  }
+});
+
+/* ---------- PDF Viewer Dock ---------- */
+let pdfUrl = null, pdfName = null;
+const pdfDock = document.getElementById('pdfDock');
+const pdfFab = document.getElementById('pdfFab');
+const pdfBody = document.getElementById('pdfBody');
+const pdfEmpty = document.getElementById('pdfEmpty');
+const pdfTitleEl = document.getElementById('pdfTitle');
+const pdfStatus = document.getElementById('pdfStatus');
+const pdfClearBtn = document.getElementById('pdfClearBtn');
+
+function loadPdfFile(file){
+  if(!file) return;
+  if(file.type!=='application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){ alert('Please choose a PDF file.'); return; }
+  if(pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = URL.createObjectURL(file);
+  pdfName = file.name;
+  pdfEmpty.style.display='none';
+  let frame = pdfBody.querySelector('iframe');
+  if(!frame){ frame = document.createElement('iframe'); frame.setAttribute('title','Question Paper PDF'); pdfBody.appendChild(frame); }
+  frame.src = pdfUrl + '#view=FitH&toolbar=1';
+  pdfTitleEl.textContent = pdfName;
+  pdfStatus.textContent = 'Loaded: '+pdfName;
+  pdfClearBtn.style.display='';
+  pdfFab.classList.remove('hidden');
+  pdfDock.classList.remove('hidden','minimized');
+}
+function clearPdf(){
+  if(pdfUrl){ URL.revokeObjectURL(pdfUrl); pdfUrl=null; }
+  pdfName=null;
+  const frame = pdfBody.querySelector('iframe'); if(frame) frame.remove();
+  pdfEmpty.style.display='';
+  pdfTitleEl.textContent='Question Paper';
+  pdfStatus.textContent='No PDF loaded.';
+  pdfClearBtn.style.display='none';
+  pdfDock.classList.add('hidden');
+  pdfFab.classList.add('hidden');
+  document.getElementById('pdfInput').value='';
+  document.getElementById('pdfDockInput').value='';
+}
+document.getElementById('pdfInput').addEventListener('change', e=>loadPdfFile(e.target.files[0]));
+document.getElementById('pdfDockInput').addEventListener('change', e=>loadPdfFile(e.target.files[0]));
+pdfClearBtn.addEventListener('click', clearPdf);
+document.getElementById('pdfCloseBtn').addEventListener('click', ()=>{ pdfDock.classList.add('hidden'); if(pdfUrl) pdfFab.classList.remove('hidden'); });
+document.getElementById('pdfMinBtn').addEventListener('click', ()=>pdfDock.classList.toggle('minimized'));
+document.getElementById('pdfLoadBtn').addEventListener('click', ()=>document.getElementById('pdfDockInput').click());
+pdfFab.addEventListener('click', ()=>pdfDock.classList.remove('hidden','minimized'));
+
+(function(){
+  const head = document.getElementById('pdfHead');
+  let dragging=false, sx=0, sy=0, sl=0, st=0;
+  const start=(cx,cy,target)=>{
+    if(target.tagName==='BUTTON') return false;
+    const r = pdfDock.getBoundingClientRect();
+    dragging=true; sx=cx; sy=cy; sl=r.left; st=r.top;
+    pdfDock.style.right='auto'; pdfDock.style.bottom='auto';
+    pdfDock.style.left=sl+'px'; pdfDock.style.top=st+'px';
+    return true;
+  };
+  const move=(cx,cy)=>{
+    if(!dragging) return;
+    const nl = Math.max(0, Math.min(window.innerWidth-80,  sl+(cx-sx)));
+    const nt = Math.max(0, Math.min(window.innerHeight-42, st+(cy-sy)));
+    pdfDock.style.left=nl+'px'; pdfDock.style.top=nt+'px';
+  };
+  head.addEventListener('mousedown', e=>{ if(start(e.clientX,e.clientY,e.target)) e.preventDefault(); });
+  window.addEventListener('mousemove', e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup', ()=>dragging=false);
+  head.addEventListener('touchstart', e=>{ const t=e.touches[0]; start(t.clientX,t.clientY,e.target); },{passive:true});
+  window.addEventListener('touchmove', e=>{ const t=e.touches[0]; move(t.clientX,t.clientY); },{passive:true});
+  window.addEventListener('touchend', ()=>dragging=false);
+})();
+</script>
+</body>
+</html>
